@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>غيار | منصة قطع غيار السيارات</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Cairo', sans-serif; background-color: #FFFDF7; color: #0F172A; }
+    .glass-header { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); }
+    .card-ghiar { background: #FFFFFF; border: 1.5px solid #FEF08A; box-shadow: 0 4px 20px -4px rgba(250, 204, 21, 0.12); }
+    @keyframes spinSlow { 100% { transform: rotate(360deg); } }
+    @keyframes pulseGlow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    .animate-gear { animation: spinSlow 6s linear infinite; transform-origin: center; }
+    .animate-logo { animation: pulseGlow 2s ease-in-out infinite; }
+    .tab-active { background: linear-gradient(135deg, #FEF08A 0%, #FDE047 100%); color: #0F172A; font-weight: 800; box-shadow: 0 2px 8px rgba(250, 204, 21, 0.35); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- شاشة التحميل الافتتاحية (SVG Loader) -->
+  <div id="splashLoader" class="fixed inset-0 z-[100] bg-[#FFFDF5] flex flex-col items-center justify-center transition-opacity duration-500">
+    <div class="animate-logo relative flex flex-col items-center">
+      <svg width="110" height="110" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ghiarGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FEF08A"/>
+            <stop offset="100%" stop-color="#FACC15"/>
+          </linearGradient>
+        </defs>
+        <rect x="10" y="10" width="100" height="100" rx="28" fill="url(#ghiarGrad)" stroke="#EAB308" stroke-width="3"/>
+        <g class="animate-gear">
+          <path d="M60 26L64 33L72 31L73 39L81 41L78 49L84 55L78 61L81 69L73 71L72 79L64 77L60 84L56 77L48 79L47 71L39 69L42 61L36 55L42 49L39 41L47 39L48 31L56 33L60 26Z" stroke="#FFFFFF" stroke-width="3" fill="rgba(255,255,255,0.35)"/>
+        </g>
+        <circle cx="60" cy="55" r="18" fill="#FFFFFF"/>
+        <text x="60" y="63" text-anchor="middle" fill="#0F172A" font-family="Cairo, sans-serif" font-weight="900" font-size="24">غ</text>
+      </svg>
+      <h2 class="mt-4 text-xl font-black text-slate-900 tracking-wide">غيار</h2>
+      <p class="text-xs text-slate-500 mt-1 font-semibold">جاري تجهيز المنصة...</p>
+    </div>
+  </div>
+
+  <!-- نافذة تسجيل الدخول بحساب Google + إدخال الهاتف -->
+  <div id="authOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-yellow-300 rounded-3xl max-w-md w-full p-7 shadow-2xl text-center space-y-5">
+      <!-- شعار غيار -->
+      <div class="mx-auto w-20 h-20">
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="104" height="104" rx="28" fill="#FEF08A" stroke="#FACC15" stroke-width="4"/>
+          <circle cx="60" cy="60" r="26" fill="#FFFFFF"/>
+          <text x="60" y="70" text-anchor="middle" fill="#0F172A" font-family="Cairo" font-weight="900" font-size="32">غ</text>
+        </svg>
+      </div>
+
+      <div id="stepGoogleLogin" class="space-y-4">
+        <h2 class="text-2xl font-black text-slate-900">مرحباً بك في غيار</h2>
+        <p class="text-sm text-slate-600 leading-relaxed">سجّل دخولك بحساب Google لتصفح السيارات، حفظ المفضلة، وطلب قطع الغيار بسهولة.</p>
+        <button onclick="loginWithGoogle()" class="w-full py-3.5 px-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-yellow-400 hover:bg-yellow-50/40 flex items-center justify-center gap-3 font-bold text-slate-800 shadow-sm transition">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5" />
+          <span>المتابعة باستخدام حساب Google</span>
+        </button>
+      </div>
+
+      <div id="stepPhoneSetup" class="hidden space-y-4 text-right">
+        <div class="bg-yellow-50 border border-yellow-200 p-3 rounded-2xl flex items-center gap-3">
+          <img id="authUserAvatar" class="w-10 h-10 rounded-full border border-yellow-400" />
+          <div>
+            <p id="authUserName" class="text-sm font-extrabold text-slate-900"></p>
+            <p class="text-xs text-slate-500">خطوة أخيرة لإكمال حسابك</p>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-800 mb-1.5">رقم هاتفك (واتساب / اتصال) *</label>
+          <input type="tel" id="setupPhoneInput" placeholder="09X XXXXXXX" dir="ltr" class="w-full p-3.5 rounded-2xl border-2 border-yellow-300 focus:border-yellow-500 focus:outline-none text-base font-bold text-left" />
+          <p class="text-[11px] text-slate-500 mt-1">سيتم اعتماد هذا الرقم تلقائياً لإرسال تسعيرات قطع الغيار إليك.</p>
+        </div>
+        <button onclick="saveUserPhone()" class="w-full py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-500 font-black text-slate-900 shadow-md transition">
+          حفظ والبدء بالتصفح
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الشريط العلوي -->
+  <header class="glass-header border-b-2 border-yellow-200 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <!-- شعار غيار SVG -->
+        <svg width="44" height="44" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+          <rect x="6" y="6" width="108" height="108" rx="28" fill="#FEF08A" stroke="#FACC15" stroke-width="5"/>
+          <path d="M60 24L64 31L72 29L73 37L81 39L78 47L84 53L78 59L81 67L73 69L72 77L64 75L60 82L56 75L48 77L47 69L39 67L42 59L36 53L42 47L39 39L47 37L48 29L56 31L60 24Z" fill="#FFFFFF" opacity="0.7"/>
+          <circle cx="60" cy="54" r="19" fill="#FFFFFF"/>
+          <text x="60" y="63" text-anchor="middle" fill="#0F172A" font-family="Cairo" font-weight="900" font-size="25">غ</text>
+        </svg>
+        <div>
+          <h1 class="text-xl font-black text-slate-900 leading-none">غيار</h1>
+          <span class="text-[11px] font-semibold text-slate-500">قطع غيار السيارات بين يديك</span>
+        </div>
+      </div>
+
+      <!-- أزرار التنقل -->
+      <nav class="flex items-center gap-1.5 bg-yellow-50/80 p-1 rounded-2xl border border-yellow-200">
+        <button onclick="switchTab('order')" id="nav-order" class="tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm transition">اطلب قطعة</button>
+        <button onclick="switchTab('favorites')" id="nav-favorites" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-yellow-100 transition flex items-center gap-1">
+          <span>المحفوظات</span>
+          <span class="text-yellow-500">★</span>
+        </button>
+        <button onclick="switchTab('track')" id="nav-track" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-yellow-100 transition">طلباتي</button>
+      </nav>
+
+      <!-- معلومات المستخدم -->
+      <div id="userHeaderInfo" class="hidden sm:flex items-center gap-2 bg-white border border-yellow-200 px-3 py-1.5 rounded-full">
+        <img id="headerAvatar" class="w-7 h-7 rounded-full" />
+        <div class="text-right">
+          <p id="headerPhone" class="text-xs font-extrabold text-slate-800" dir="ltr"></p>
+        </div>
+        <button onclick="logoutUser()" title="تسجيل الخروج" class="text-xs text-red-500 hover:text-red-700 font-bold mr-1">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-1">
+
+    <!-- 1. قسم تقديم الطلب -->
+    <section id="section-order" class="space-y-6">
+      <div class="bg-gradient-to-l from-yellow-200/80 via-yellow-100/70 to-white p-5 rounded-3xl border border-yellow-300 flex justify-between items-center">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-slate-900">حدد سيارتك والقطعة المطلوبة</h2>
+          <p class="text-xs sm:text-sm text-slate-700 mt-1">نصلك بتكلفة القطعة (جديدة ومستعملة) شاملة التوصيل لمنطقتك.</p>
+        </div>
+        <span class="hidden sm:inline-block text-3xl">🚘</span>
+      </div>
+
+      <form id="orderForm" class="card-ghiar p-5 sm:p-7 rounded-3xl space-y-6">
+        
+        <!-- اختيار الماركة -->
+        <div>
+          <div class="flex justify-between items-center mb-3">
+            <label class="text-sm font-black text-slate-900">1. اختر ماركة السيارة *</label>
+            <span class="text-[11px] text-slate-500">اضغط على ★ لحفظ الماركة في المحفوظات</span>
+          </div>
+          <div id="brandsGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
+          <input type="hidden" id="selectedBrandId" />
+          <input type="hidden" id="selectedBrandName" />
+
+          <div id="otherBrandBox" class="hidden mt-3">
+            <input type="text" id="otherBrandInput" placeholder="اكتب اسم الماركة يدوياً (مثال: لكزس، مازدا...)" class="w-full p-3.5 rounded-2xl border-2 border-yellow-300 bg-yellow-50/40 focus:outline-none text-sm font-bold" />
+          </div>
+        </div>
+
+        <!-- اختيار الموديل -->
+        <div id="modelsContainer" class="hidden pt-4 border-t border-yellow-100">
+          <label class="block text-sm font-black text-slate-900 mb-3">2. اختر الموديل *</label>
+          <div id="modelsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+          <input type="hidden" id="selectedModelName" />
+
+          <div id="otherModelBox" class="hidden mt-3">
+            <input type="text" id="otherModelInput" placeholder="اكتب اسم الموديل وسنة الصنع (مثال: سوناتا 2019)" class="w-full p-3.5 rounded-2xl border-2 border-yellow-300 bg-yellow-50/40 focus:outline-none text-sm font-bold" />
+          </div>
+        </div>
+
+        <!-- تفاصيل القطعة -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-yellow-100">
+          <div>
+            <label class="block text-sm font-bold mb-1.5">اسم القطعة المطلوبة أو وصف الطلب *</label>
+            <input type="text" id="partName" required placeholder="مثال: صدام أمامي / طقم بواجي / كومبرسور..." class="w-full p-3.5 rounded-2xl border border-slate-200 focus:border-yellow-400 focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold mb-1.5">كود القطعة / رقم الشاصي (إن توفر)</label>
+            <input type="text" id="partCode" placeholder="مثال: 52119-0X912" class="w-full p-3.5 rounded-2xl border border-slate-200 focus:border-yellow-400 focus:outline-none text-sm font-mono" />
+          </div>
+        </div>
+
+        <!-- رفع صورة القطعة -->
+        <div>
+          <label class="block text-sm font-bold mb-1.5">صورة للقطعة من جهازك (اختياري)</label>
+          <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-yellow-300 rounded-2xl cursor-pointer bg-yellow-50/30 hover:bg-yellow-50 transition">
+            <div id="uploadPlaceholder" class="flex flex-col items-center justify-center text-center px-4">
+              <span class="text-2xl mb-1">📸</span>
+              <p class="text-xs text-slate-700 font-bold">اضغط لرفع صورة القطعة أو التقط صورة مباشرة</p>
+            </div>
+            <img id="imagePreview" class="hidden h-28 object-contain rounded-xl" />
+            <input id="partImage" type="file" accept="image/*" class="hidden" onchange="previewImage(event)" />
+          </label>
+        </div>
+
+        <!-- اختيار المنطقة وسعر التوصيل -->
+        <div class="pt-4 border-t border-yellow-100 space-y-3">
+          <label class="block text-sm font-bold">منطقة التوصيل *</label>
+          <select id="customerAreaSelect" required onchange="updateDeliveryBadge()" class="w-full p-3.5 rounded-2xl border border-slate-200 focus:border-yellow-400 focus:outline-none text-sm font-bold bg-white">
+            <option value="">-- اختر منطقتك لمعرفة تكلفة التوصيل --</option>
+          </select>
+          <div id="deliveryPriceBadge" class="hidden bg-yellow-100/80 border border-yellow-300 px-4 py-2.5 rounded-xl flex justify-between items-center text-xs font-extrabold text-slate-900">
+            <span>🚚 تكلفة التوصيل المحددة لهذه المنطقة:</span>
+            <span id="deliveryPriceText" class="text-sm text-amber-800"></span>
+          </div>
+        </div>
+
+        <!-- طلب خاص -->
+        <label class="flex items-center gap-2.5 bg-yellow-50/80 p-3.5 rounded-2xl border border-yellow-200 cursor-pointer">
+          <input type="checkbox" id="isSpecialOrder" class="w-4 h-4 accent-yellow-500" />
+          <span class="text-xs font-bold text-slate-800">هذا طلب خاص (سيارة غير مدرجة أو قطعة نادرة / استيراد)</span>
+        </label>
+
+        <button type="submit" id="submitBtn" class="w-full py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-black text-base shadow-md transition">
+          إرسال الطلب واستلام التسعيرة
+        </button>
+      </form>
+    </section>
+
+    <!-- 2. قسم المحفوظات (المفضلة) -->
+    <section id="section-favorites" class="hidden space-y-5">
+      <div class="card-ghiar p-5 rounded-3xl flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
+            <span class="text-yellow-500 text-2xl">★</span> المحفوظات
+          </h2>
+          <p class="text-xs text-slate-600">الماركات والسيارات التي قمت بحفظها لطلب قطعها بسرعة</p>
+        </div>
+      </div>
+
+      <div id="favoritesEmpty" class="hidden card-ghiar p-10 rounded-3xl text-center space-y-2">
+        <span class="text-4xl block">⭐</span>
+        <p class="font-bold text-slate-700 text-sm">قائمة المحفوظات فارغة حالياً</p>
+        <p class="text-xs text-slate-500">اضغط على أيقونة النجمة بجانب أي ماركة أو سيارة لحفظها هنا.</p>
+      </div>
+
+      <div id="favoritesBrandsWrap" class="hidden space-y-2">
+        <h3 class="text-sm font-extrabold text-slate-800 px-1">الماركات المحفوظة</h3>
+        <div id="favoritesBrandsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      </div>
+
+      <div id="favoritesModelsWrap" class="hidden space-y-2">
+        <h3 class="text-sm font-extrabold text-slate-800 px-1">السيارات المحفوظة</h3>
+        <div id="favoritesModelsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- 3. قسم متابعة الطلبات -->
+    <section id="section-track" class="hidden space-y-4">
+      <div class="card-ghiar p-5 rounded-3xl flex justify-between items-center">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">طلباتي والتسعيرات</h2>
+          <p class="text-xs text-slate-500">تحديث فوري فور تسعير القطعة من إدارة غيار</p>
+        </div>
+        <span id="userTrackPhone" class="text-xs font-extrabold bg-yellow-100 px-3 py-1.5 rounded-xl border border-yellow-300" dir="ltr"></span>
+      </div>
+      <div id="ordersList" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, push, set, get, update, remove, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC3fGLAUJu0RfV8bnhZ8rt3o_7HSAhxjrU",
+      authDomain: "ghiar-ly.firebaseapp.com",
+      databaseURL: "https://ghiar-ly-default-rtdb.firebaseio.com",
+      projectId: "ghiar-ly",
+      storageBucket: "ghiar-ly.firebasestorage.app",
+      messagingSenderId: "291661601637",
+      appId: "1:291661601637:web:aab4cfb6e358af647b5f8c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const provider = new GoogleAuthProvider();
+
+    // حقن شعار غيار SVG في أيقونة المتصفح الخارجية (Favicon)
+    (function setDynamicFavicon() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="28" fill="#FACC15"/><circle cx="60" cy="60" r="28" fill="#FFFFFF"/><text x="60" y="71" text-anchor="middle" fill="#0F172A" font-family="Arial, sans-serif" font-weight="900" font-size="34">غ</text></svg>`;
+      const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+      let link = document.querySelector("link[rel~='icon']");
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.href = url;
+    })();
+
+    let currentUser = null;
+    let userProfile = null;
+    let brandsData = {};
+    let areasData = {};
+    let userFavorites = { brands: {}, models: {} };
+    let uploadedBase64Image = "";
+
+    // إخفاء شاشة التحميل بعد التحقق من حالة الدخول
+    onAuthStateChanged(auth, async (user) => {
+      const splash = document.getElementById('splashLoader');
+      if (user) {
+        currentUser = user;
+        const userSnap = await get(ref(db, `users/${user.uid}`));
+        if (userSnap.exists() && userSnap.val().phone) {
+          userProfile = userSnap.val();
+          completeLoginUI();
+        } else {
+          document.getElementById('authOverlay').classList.remove('hidden');
+          document.getElementById('stepGoogleLogin').classList.add('hidden');
+          document.getElementById('stepPhoneSetup').classList.remove('hidden');
+          document.getElementById('authUserAvatar').src = user.photoURL || '';
+          document.getElementById('authUserName').textContent = user.displayName || user.email;
+        }
+      } else {
+        document.getElementById('authOverlay').classList.remove('hidden');
+        document.getElementById('stepGoogleLogin').classList.remove('hidden');
+        document.getElementById('stepPhoneSetup').classList.add('hidden');
+      }
+      setTimeout(() => {
+        splash.classList.add('opacity-0', 'pointer-events-none');
+      }, 600);
+    });
+
+    window.loginWithGoogle = async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        alert('تعذر تسجيل الدخول عبر Google: ' + err.message);
+      }
+    };
+
+    window.saveUserPhone = async () => {
+      const phone = document.getElementById('setupPhoneInput').value.trim();
+      if (phone.length < 8) return alert('يرجى إدخال رقم هاتف صحيح');
+
+      userProfile = {
+        uid: currentUser.uid,
+        name: currentUser.displayName || '',
+        email: currentUser.email || '',
+        photo: currentUser.photoURL || '',
+        phone
+      };
+      await set(ref(db, `users/${currentUser.uid}`), userProfile);
+      completeLoginUI();
+    };
+
+    function completeLoginUI() {
+      document.getElementById('authOverlay').classList.add('hidden');
+      document.getElementById('userHeaderInfo').classList.remove('hidden');
+      document.getElementById('headerAvatar').src = userProfile.photo || '';
+      document.getElementById('headerPhone').textContent = userProfile.phone;
+      document.getElementById('userTrackPhone').textContent = userProfile.phone;
+
+      // الاستماع للمحفوظات والطلبات الخاصة بالمستخدم
+      listenUserFavorites();
+      listenUserOrders();
+    }
+
+    window.logoutUser = async () => {
+      await signOut(auth);
+      location.reload();
+    };
+
+    // الاستماع للماركات
+    onValue(ref(db, 'brands'), (snapshot) => {
+      brandsData = snapshot.val() || {};
+      renderBrands();
+      renderFavorites();
+    });
+
+    // الاستماع للمناطق وأسعار التوصيل
+    onValue(ref(db, 'areas'), (snapshot) => {
+      areasData = snapshot.val() || {};
+      const select = document.getElementById('customerAreaSelect');
+      select.innerHTML = '<option value="">-- اختر منطقتك لمعرفة تكلفة التوصيل --</option>';
+      Object.entries(areasData).forEach(([id, area]) => {
+        select.innerHTML += `<option value="${id}">${area.name} (التوصيل: ${area.deliveryPrice})</option>`;
+      });
+    });
+
+    window.updateDeliveryBadge = () => {
+      const areaId = document.getElementById('customerAreaSelect').value;
+      const badge = document.getElementById('deliveryPriceBadge');
+      if (areaId && areasData[areaId]) {
+        document.getElementById('deliveryPriceText').textContent = areasData[areaId].deliveryPrice;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    };
+
+    // الاستماع للمحفوظات
+    function listenUserFavorites() {
+      onValue(ref(db, `favorites/${currentUser.uid}`), (snapshot) => {
+        const val = snapshot.val() || {};
+        userFavorites = {
+          brands: val.brands || {},
+          models: val.models || {}
+        };
+        renderBrands();
+        const activeBrand = document.getElementById('selectedBrandId').value;
+        if (activeBrand && activeBrand !== 'other') renderModels(activeBrand);
+        renderFavorites();
+      });
+    }
+
+    window.toggleFavoriteBrand = async (e, brandId, brandName, brandLogo) => {
+      e.stopPropagation();
+      if (!currentUser) return;
+      const favRef = ref(db, `favorites/${currentUser.uid}/brands/${brandId}`);
+      if (userFavorites.brands[brandId]) {
+        await remove(favRef);
+      } else {
+        await set(favRef, { id: brandId, name: brandName, logo: brandLogo || '' });
+      }
+    };
+
+    window.toggleFavoriteModel = async (e, brandId, brandName, modelId, modelName, modelImage) => {
+      e.stopPropagation();
+      if (!currentUser) return;
+      const key = `${brandId}_${modelId}`;
+      const favRef = ref(db, `favorites/${currentUser.uid}/models/${key}`);
+      if (userFavorites.models[key]) {
+        await remove(favRef);
+      } else {
+        await set(favRef, { key, brandId, brandName, modelId, name: modelName, image: modelImage || '' });
+      }
+    };
+
+    function renderBrands() {
+      const grid = document.getElementById('brandsGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      Object.entries(brandsData).forEach(([id, brand]) => {
+        const isFav = !!userFavorites.brands[id];
+        const card = document.createElement('div');
+        card.className = 'brand-option relative cursor-pointer border-2 border-slate-100 rounded-2xl p-3 flex flex-col items-center justify-center bg-white hover:border-yellow-400 transition text-center';
+        card.onclick = () => selectBrand(id, brand.name, card);
+        card.innerHTML = `
+          <button type="button" onclick="toggleFavoriteBrand(event, '${id}', '${brand.name}', '${brand.logo || ''}')" class="absolute top-1.5 left-1.5 text-lg leading-none ${isFav ? 'text-yellow-400' : 'text-slate-300 hover:text-yellow-400'}" title="حفظ في المحفوظات">★</button>
+          <img src="${brand.logo || 'https://via.placeholder.com/60?text=Car'}" class="w-12 h-12 object-contain mb-2" />
+          <span class="text-xs font-extrabold text-slate-800">${brand.name}</span>
+        `;
+        grid.appendChild(card);
+      });
+
+      const otherCard = document.createElement('div');
+      otherCard.className = 'brand-option cursor-pointer border-2 border-dashed border-yellow-400 rounded-2xl p-3 flex flex-col items-center justify-center bg-yellow-50/60 hover:bg-yellow-100 transition text-center';
+      otherCard.onclick = () => selectBrand('other', 'غيره', otherCard);
+      otherCard.innerHTML = `
+        <span class="text-xl mb-1">➕</span>
+        <span class="text-xs font-black text-slate-900">ماركة أخرى (غيره)</span>
+      `;
+      grid.appendChild(otherCard);
+    }
+
+    window.selectBrand = (id, name, el) => {
+      document.querySelectorAll('.brand-option').forEach(c => c.classList.remove('border-yellow-400', 'bg-yellow-50'));
+      if (el) el.classList.add('border-yellow-400', 'bg-yellow-50');
+
+      document.getElementById('selectedBrandId').value = id;
+      document.getElementById('selectedBrandName').value = name;
+
+      if (id === 'other') {
+        document.getElementById('otherBrandBox').classList.remove('hidden');
+        document.getElementById('modelsContainer').classList.remove('hidden');
+        document.getElementById('modelsGrid').innerHTML = '';
+        document.getElementById('otherModelBox').classList.remove('hidden');
+      } else {
+        document.getElementById('otherBrandBox').classList.add('hidden');
+        document.getElementById('modelsContainer').classList.remove('hidden');
+        renderModels(id);
+      }
+    };
+
+    function renderModels(brandId) {
+      const grid = document.getElementById('modelsGrid');
+      grid.innerHTML = '';
+      document.getElementById('otherModelBox').classList.add('hidden');
+      const brand = brandsData[brandId];
+      const models = (brand && brand.models) ? brand.models : {};
+
+      Object.entries(models).forEach(([mId, model]) => {
+        const favKey = `${brandId}_${mId}`;
+        const isFav = !!userFavorites.models[favKey];
+        const card = document.createElement('div');
+        card.className = 'model-option relative cursor-pointer border-2 border-slate-100 rounded-2xl p-2.5 flex items-center gap-2.5 bg-white hover:border-yellow-400 transition';
+        card.onclick = () => selectModel(model.name, card);
+        card.innerHTML = `
+          <button type="button" onclick="toggleFavoriteModel(event, '${brandId}', '${brand.name}', '${mId}', '${model.name}', '${model.image || ''}')" class="absolute top-1 left-1.5 text-base leading-none ${isFav ? 'text-yellow-400' : 'text-slate-300 hover:text-yellow-400'}" title="حفظ السيارة">★</button>
+          <img src="${model.image || 'https://via.placeholder.com/60?text=Model'}" class="w-14 h-10 object-cover rounded-xl shrink-0" />
+          <span class="text-xs font-extrabold text-slate-800 pl-3">${model.name}</span>
+        `;
+        grid.appendChild(card);
+      });
+
+      const otherModelCard = document.createElement('div');
+      otherModelCard.className = 'model-option cursor-pointer border-2 border-dashed border-yellow-400 rounded-2xl p-2.5 flex items-center justify-center bg-yellow-50/60 hover:bg-yellow-100 transition';
+      otherModelCard.onclick = () => selectModel('other', otherModelCard);
+      otherModelCard.innerHTML = `<span class="text-xs font-black text-slate-900">+ موديل آخر (غيره)</span>`;
+      grid.appendChild(otherModelCard);
+    }
+
+    window.selectModel = (name, el) => {
+      document.querySelectorAll('.model-option').forEach(c => c.classList.remove('border-yellow-400', 'bg-yellow-50'));
+      if (el) el.classList.add('border-yellow-400', 'bg-yellow-50');
+      document.getElementById('selectedModelName').value = name;
+      document.getElementById('otherModelBox').classList.toggle('hidden', name !== 'other');
+    };
+
+    // عرض المحفوظات واختيارها مباشرة للطلب
+    function renderFavorites() {
+      const bList = Object.values(userFavorites.brands || {});
+      const mList = Object.values(userFavorites.models || {});
+      const emptyEl = document.getElementById('favoritesEmpty');
+      const bWrap = document.getElementById('favoritesBrandsWrap');
+      const mWrap = document.getElementById('favoritesModelsWrap');
+
+      if (bList.length === 0 && mList.length === 0) {
+        emptyEl.classList.remove('hidden');
+        bWrap.classList.add('hidden');
+        mWrap.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      bWrap.classList.toggle('hidden', bList.length === 0);
+      mWrap.classList.toggle('hidden', mList.length === 0);
+
+      const bGrid = document.getElementById('favoritesBrandsGrid');
+      bGrid.innerHTML = bList.map(b => `
+        <div onclick="quickSelectFavBrand('${b.id}', '${b.name}')" class="card-ghiar p-3 rounded-2xl flex items-center justify-between cursor-pointer hover:border-yellow-400 transition">
+          <div class="flex items-center gap-2.5">
+            <img src="${b.logo || 'https://via.placeholder.com/40'}" class="w-9 h-9 object-contain" />
+            <span class="text-xs font-extrabold">${b.name}</span>
+          </div>
+          <span class="text-yellow-400 text-lg">★</span>
+        </div>
+      `).join('');
+
+      const mGrid = document.getElementById('favoritesModelsGrid');
+      mGrid.innerHTML = mList.map(m => `
+        <div onclick="quickSelectFavModel('${m.brandId}', '${m.brandName}', '${m.name}')" class="card-ghiar p-3 rounded-2xl flex items-center justify-between cursor-pointer hover:border-yellow-400 transition">
+          <div class="flex items-center gap-3">
+            <img src="${m.image || 'https://via.placeholder.com/60'}" class="w-14 h-10 object-cover rounded-xl" />
+            <div>
+              <p class="text-[11px] text-slate-500 font-bold">${m.brandName}</p>
+              <p class="text-xs font-extrabold text-slate-900">${m.name}</p>
+            </div>
+          </div>
+          <span class="text-yellow-400 text-lg">★</span>
+        </div>
+      `).join('');
+    }
+
+    window.quickSelectFavBrand = (bId, bName) => {
+      switchTab('order');
+      selectBrand(bId, bName, null);
+    };
+
+    window.quickSelectFavModel = (bId, bName, mName) => {
+      switchTab('order');
+      selectBrand(bId, bName, null);
+      setTimeout(() => selectModel(mName, null), 100);
+    };
+
+    window.previewImage = (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        uploadedBase64Image = e.target.result;
+        document.getElementById('imagePreview').src = uploadedBase64Image;
+        document.getElementById('imagePreview').classList.remove('hidden');
+        document.getElementById('uploadPlaceholder').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // إرسال الطلب برقم هاتف الزبون المسجل تلقائياً
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!userProfile) return;
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري إرسال طلبك...';
+
+      let brand = document.getElementById('selectedBrandName').value;
+      if (!brand || brand === 'غيره') brand = document.getElementById('otherBrandInput').value.trim() || 'غير محدد';
+
+      let model = document.getElementById('selectedModelName').value;
+      if (!model || model === 'other') model = document.getElementById('otherModelInput').value.trim() || 'غير محدد';
+
+      const areaId = document.getElementById('customerAreaSelect').value;
+      const areaObj = areasData[areaId] || { name: 'غير محدد', deliveryPrice: '0' };
+
+      const orderData = {
+        uid: currentUser.uid,
+        customerName: userProfile.name,
+        phone: userProfile.phone,
+        brand,
+        model,
+        partName: document.getElementById('partName').value.trim(),
+        partCode: document.getElementById('partCode').value.trim(),
+        partImage: uploadedBase64Image,
+        area: areaObj.name,
+        deliveryPrice: areaObj.deliveryPrice,
+        isSpecialOrder: document.getElementById('isSpecialOrder').checked,
+        status: 'pending',
+        newPrice: '',
+        usedPrice: '',
+        deliveryNote: '',
+        createdAt: Date.now()
+      };
+
+      try {
+        await set(push(ref(db, 'orders')), orderData);
+        document.getElementById('orderForm').reset();
+        uploadedBase64Image = '';
+        document.getElementById('imagePreview').classList.add('hidden');
+        document.getElementById('uploadPlaceholder').classList.remove('hidden');
+        document.getElementById('deliveryPriceBadge').classList.add('hidden');
+        switchTab('track');
+      } catch (err) {
+        alert('خطأ في الإرسال: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'إرسال الطلب واستلام التسعيرة';
+      }
+    });
+
+    function listenUserOrders() {
+      const q = query(ref(db, 'orders'), orderByChild('uid'), equalTo(currentUser.uid));
+      onValue(q, (snapshot) => {
+        const data = snapshot.val();
+        const list = document.getElementById('ordersList');
+        list.innerHTML = '';
+        if (!data) {
+          list.innerHTML = '<div class="card-ghiar p-8 rounded-3xl text-center text-sm text-slate-500">لا توجد طلبات مسجلة حتى الآن.</div>';
+          return;
+        }
+
+        Object.entries(data).reverse().forEach(([id, order]) => {
+          const isPriced = order.status === 'priced';
+          const card = document.createElement('div');
+          card.className = 'card-ghiar p-5 rounded-3xl space-y-3';
+          card.innerHTML = `
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-xs font-extrabold px-3 py-1 rounded-full ${isPriced ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-amber-800'}">
+                  ${isPriced ? '✅ تم تسعير القطعة' : '⏳ جاري البحث والتسعير'}
+                </span>
+                <h3 class="font-black text-base mt-2">${order.brand} - ${order.model}</h3>
+                <p class="text-sm font-bold text-slate-700">القطعة: ${order.partName}</p>
+                <p class="text-xs text-slate-500 mt-0.5">المنطقة: ${order.area} (توصيل: ${order.deliveryPrice})</p>
+              </div>
+              ${order.partImage ? `<img src="${order.partImage}" class="w-16 h-16 object-cover rounded-2xl border border-yellow-300" />` : ''}
+            </div>
+
+            ${isPriced ? `
+              <div class="bg-yellow-50 border border-yellow-300 rounded-2xl p-4 space-y-2">
+                <p class="text-xs font-extrabold text-slate-700">التكلفة الكاملة واصلة لعندك (${order.area}):</p>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="bg-white p-3 rounded-xl border border-yellow-200">
+                    <span class="block text-[11px] text-slate-500 font-bold">سعر الجديد (شامل التوصيل)</span>
+                    <span class="font-black text-base text-slate-900">${order.newPrice || 'غير متوفر'}</span>
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-yellow-200">
+                    <span class="block text-[11px] text-slate-500 font-bold">سعر المستعمل (شامل التوصيل)</span>
+                    <span class="font-black text-base text-slate-900">${order.usedPrice || 'غير متوفر'}</span>
+                  </div>
+                </div>
+                ${order.deliveryNote ? `<p class="text-xs text-slate-700 font-semibold pt-1">ملاحظة: ${order.deliveryNote}</p>` : ''}
+              </div>
+            ` : ''}
+          `;
+          list.appendChild(card);
+        });
+      });
+    }
+
+    window.switchTab = (tab) => {
+      ['order', 'favorites', 'track'].forEach(t => {
+        document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          navBtn.classList.add('tab-active');
+          navBtn.classList.remove('text-slate-700');
+        } else {
+          navBtn.classList.remove('tab-active');
+          navBtn.classList.add('text-slate-700');
+        }
+      });
+    };
+  </script>
+</body>
+</html>
