@@ -8,48 +8,58 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Cairo', sans-serif; background-color: #FFFDF7; color: #0F172A; }
-    .glass-header { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); }
-    .card-ghiar { background: #FFFFFF; border: 1.5px solid #FEF08A; box-shadow: 0 4px 20px -4px rgba(250, 204, 21, 0.12); }
-    @keyframes spinSlow { 100% { transform: rotate(360deg); } }
-    @keyframes pulseGlow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-    .animate-gear { animation: spinSlow 6s linear infinite; transform-origin: center; }
-    .animate-logo { animation: pulseGlow 2s ease-in-out infinite; }
+    .glass-header { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px); }
+    .card-ghiar { background: #FFFFFF; border: 1.5px solid #FEF08A; box-shadow: 0 4px 20px -4px rgba(250, 204, 21, 0.14); }
+    @keyframes wrenchTighten {
+      0%, 100% { transform: rotate(-12deg); }
+      50% { transform: rotate(18deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .animate-wrench { animation: wrenchTighten 1.8s ease-in-out infinite; transform-origin: center; }
+    .animate-logo { animation: pulseGlow 2.2s ease-in-out infinite; }
     .tab-active { background: linear-gradient(135deg, #FEF08A 0%, #FDE047 100%); color: #0F172A; font-weight: 800; box-shadow: 0 2px 8px rgba(250, 204, 21, 0.35); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- شاشة التحميل الافتتاحية (SVG Loader) -->
+  <!-- شاشة التحميل الافتتاحية بشعار مفتاح التصليح SVG -->
   <div id="splashLoader" class="fixed inset-0 z-[100] bg-[#FFFDF5] flex flex-col items-center justify-center transition-opacity duration-500">
-    <div class="animate-logo relative flex flex-col items-center">
-      <svg width="110" height="110" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <div class="animate-logo flex flex-col items-center">
+      <svg width="112" height="112" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="ghiarGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FEF08A"/>
+          <linearGradient id="ghiarYellowGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FEF9C3"/>
+            <stop offset="50%" stop-color="#FEF08A"/>
             <stop offset="100%" stop-color="#FACC15"/>
           </linearGradient>
         </defs>
-        <rect x="10" y="10" width="100" height="100" rx="28" fill="url(#ghiarGrad)" stroke="#EAB308" stroke-width="3"/>
-        <g class="animate-gear">
-          <path d="M60 26L64 33L72 31L73 39L81 41L78 49L84 55L78 61L81 69L73 71L72 79L64 77L60 84L56 77L48 79L47 71L39 69L42 61L36 55L42 49L39 41L47 39L48 31L56 33L60 26Z" stroke="#FFFFFF" stroke-width="3" fill="rgba(255,255,255,0.35)"/>
+        <rect x="8" y="8" width="104" height="104" rx="30" fill="url(#ghiarYellowGrad)" stroke="#EAB308" stroke-width="3"/>
+        <circle cx="60" cy="60" r="38" fill="#FFFFFF" fill-opacity="0.85"/>
+        <!-- مفتاح تصليح SVG متحرك -->
+        <g class="animate-wrench">
+          <path d="M77.5 34.5C72.2 29.2 64.1 28.4 57.9 32.1L66.8 41L61 46.8L52.1 37.9C48.4 44.1 49.2 52.2 54.5 57.5C58.8 61.8 64.9 63.3 70.4 61.9L83.2 74.7C85.5 77 89.3 77 91.6 74.7C93.9 72.4 93.9 68.6 91.6 66.3L78.8 53.5C80.2 48 78.7 41.9 74.4 37.6L77.5 34.5Z" fill="#0F172A"/>
+          <path d="M35.4 76.6L52.5 59.5L59.5 66.5L42.4 83.6C39.6 86.4 35.1 86.4 32.3 83.6C29.5 80.8 29.5 76.3 32.3 73.5L35.4 76.6Z" fill="#0F172A"/>
+          <circle cx="37.5" cy="79.5" r="2.5" fill="#FEF08A"/>
         </g>
-        <circle cx="60" cy="55" r="18" fill="#FFFFFF"/>
-        <text x="60" y="63" text-anchor="middle" fill="#0F172A" font-family="Cairo, sans-serif" font-weight="900" font-size="24">غ</text>
       </svg>
-      <h2 class="mt-4 text-xl font-black text-slate-900 tracking-wide">غيار</h2>
-      <p class="text-xs text-slate-500 mt-1 font-semibold">جاري تجهيز المنصة...</p>
+      <h2 class="mt-4 text-2xl font-black text-slate-900 tracking-wide">غيار</h2>
+      <p class="text-xs text-slate-500 mt-1 font-bold">جاري تحميل قطع الغيار...</p>
     </div>
   </div>
 
   <!-- نافذة تسجيل الدخول بحساب Google + إدخال الهاتف -->
   <div id="authOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white border-2 border-yellow-300 rounded-3xl max-w-md w-full p-7 shadow-2xl text-center space-y-5">
-      <!-- شعار غيار -->
+      <!-- شعار مفتاح التصليح -->
       <div class="mx-auto w-20 h-20">
         <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="8" y="8" width="104" height="104" rx="28" fill="#FEF08A" stroke="#FACC15" stroke-width="4"/>
-          <circle cx="60" cy="60" r="26" fill="#FFFFFF"/>
-          <text x="60" y="70" text-anchor="middle" fill="#0F172A" font-family="Cairo" font-weight="900" font-size="32">غ</text>
+          <circle cx="60" cy="60" r="36" fill="#FFFFFF"/>
+          <path d="M77.5 34.5C72.2 29.2 64.1 28.4 57.9 32.1L66.8 41L61 46.8L52.1 37.9C48.4 44.1 49.2 52.2 54.5 57.5C58.8 61.8 64.9 63.3 70.4 61.9L83.2 74.7C85.5 77 89.3 77 91.6 74.7C93.9 72.4 93.9 68.6 91.6 66.3L78.8 53.5C80.2 48 78.7 41.9 74.4 37.6L77.5 34.5Z" fill="#0F172A"/>
+          <path d="M35.4 76.6L52.5 59.5L59.5 66.5L42.4 83.6C39.6 86.4 35.1 86.4 32.3 83.6C29.5 80.8 29.5 76.3 32.3 73.5L35.4 76.6Z" fill="#0F172A"/>
         </svg>
       </div>
 
@@ -57,7 +67,12 @@
         <h2 class="text-2xl font-black text-slate-900">مرحباً بك في غيار</h2>
         <p class="text-sm text-slate-600 leading-relaxed">سجّل دخولك بحساب Google لتصفح السيارات، حفظ المفضلة، وطلب قطع الغيار بسهولة.</p>
         <button onclick="loginWithGoogle()" class="w-full py-3.5 px-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-yellow-400 hover:bg-yellow-50/40 flex items-center justify-center gap-3 font-bold text-slate-800 shadow-sm transition">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5" />
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
           <span>المتابعة باستخدام حساب Google</span>
         </button>
       </div>
@@ -86,12 +101,13 @@
   <header class="glass-header border-b-2 border-yellow-200 sticky top-0 z-40">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
       <div class="flex items-center gap-3">
-        <!-- شعار غيار SVG -->
-        <svg width="44" height="44" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+        <!-- شعار غيار مفتاح تصليح SVG -->
+        <svg width="46" height="46" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
           <rect x="6" y="6" width="108" height="108" rx="28" fill="#FEF08A" stroke="#FACC15" stroke-width="5"/>
-          <path d="M60 24L64 31L72 29L73 37L81 39L78 47L84 53L78 59L81 67L73 69L72 77L64 75L60 82L56 75L48 77L47 69L39 67L42 59L36 53L42 47L39 39L47 37L48 29L56 31L60 24Z" fill="#FFFFFF" opacity="0.7"/>
-          <circle cx="60" cy="54" r="19" fill="#FFFFFF"/>
-          <text x="60" y="63" text-anchor="middle" fill="#0F172A" font-family="Cairo" font-weight="900" font-size="25">غ</text>
+          <circle cx="60" cy="60" r="36" fill="#FFFFFF"/>
+          <path d="M77.5 34.5C72.2 29.2 64.1 28.4 57.9 32.1L66.8 41L61 46.8L52.1 37.9C48.4 44.1 49.2 52.2 54.5 57.5C58.8 61.8 64.9 63.3 70.4 61.9L83.2 74.7C85.5 77 89.3 77 91.6 74.7C93.9 72.4 93.9 68.6 91.6 66.3L78.8 53.5C80.2 48 78.7 41.9 74.4 37.6L77.5 34.5Z" fill="#0F172A"/>
+          <path d="M35.4 76.6L52.5 59.5L59.5 66.5L42.4 83.6C39.6 86.4 35.1 86.4 32.3 83.6C29.5 80.8 29.5 76.3 32.3 73.5L35.4 76.6Z" fill="#0F172A"/>
+          <circle cx="37.5" cy="79.5" r="2.2" fill="#FEF08A"/>
         </svg>
         <div>
           <h1 class="text-xl font-black text-slate-900 leading-none">غيار</h1>
@@ -102,9 +118,11 @@
       <!-- أزرار التنقل -->
       <nav class="flex items-center gap-1.5 bg-yellow-50/80 p-1 rounded-2xl border border-yellow-200">
         <button onclick="switchTab('order')" id="nav-order" class="tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm transition">اطلب قطعة</button>
-        <button onclick="switchTab('favorites')" id="nav-favorites" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-yellow-100 transition flex items-center gap-1">
+        <button onclick="switchTab('favorites')" id="nav-favorites" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-yellow-100 transition flex items-center gap-1.5">
           <span>المحفوظات</span>
-          <span class="text-yellow-500">★</span>
+          <svg class="w-4 h-4 text-yellow-500" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+          </svg>
         </button>
         <button onclick="switchTab('track')" id="nav-track" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-yellow-100 transition">طلباتي</button>
       </nav>
@@ -112,10 +130,13 @@
       <!-- معلومات المستخدم -->
       <div id="userHeaderInfo" class="hidden sm:flex items-center gap-2 bg-white border border-yellow-200 px-3 py-1.5 rounded-full">
         <img id="headerAvatar" class="w-7 h-7 rounded-full" />
-        <div class="text-right">
-          <p id="headerPhone" class="text-xs font-extrabold text-slate-800" dir="ltr"></p>
-        </div>
-        <button onclick="logoutUser()" title="تسجيل الخروج" class="text-xs text-red-500 hover:text-red-700 font-bold mr-1">خروج</button>
+        <p id="headerPhone" class="text-xs font-extrabold text-slate-800" dir="ltr"></p>
+        <button onclick="logoutUser()" title="تسجيل الخروج" class="text-xs text-red-600 hover:text-red-700 font-bold mr-1 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+          </svg>
+          <span>خروج</span>
+        </button>
       </div>
     </div>
   </header>
@@ -130,7 +151,14 @@
           <h2 class="text-lg sm:text-xl font-black text-slate-900">حدد سيارتك والقطعة المطلوبة</h2>
           <p class="text-xs sm:text-sm text-slate-700 mt-1">نصلك بتكلفة القطعة (جديدة ومستعملة) شاملة التوصيل لمنطقتك.</p>
         </div>
-        <span class="hidden sm:inline-block text-3xl">🚘</span>
+        <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-white border border-yellow-300 items-center justify-center text-slate-900">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+            <circle cx="7" cy="17" r="2"/>
+            <path d="M9 17h6"/>
+            <circle cx="17" cy="17" r="2"/>
+          </svg>
+        </div>
       </div>
 
       <form id="orderForm" class="card-ghiar p-5 sm:p-7 rounded-3xl space-y-6">
@@ -139,7 +167,11 @@
         <div>
           <div class="flex justify-between items-center mb-3">
             <label class="text-sm font-black text-slate-900">1. اختر ماركة السيارة *</label>
-            <span class="text-[11px] text-slate-500">اضغط على ★ لحفظ الماركة في المحفوظات</span>
+            <span class="text-[11px] text-slate-500 flex items-center gap-1">
+              اضغط على
+              <svg class="w-3.5 h-3.5 text-yellow-500 inline" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+              لحفظ الماركة
+            </span>
           </div>
           <div id="brandsGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
           <input type="hidden" id="selectedBrandId" />
@@ -178,7 +210,12 @@
           <label class="block text-sm font-bold mb-1.5">صورة للقطعة من جهازك (اختياري)</label>
           <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-yellow-300 rounded-2xl cursor-pointer bg-yellow-50/30 hover:bg-yellow-50 transition">
             <div id="uploadPlaceholder" class="flex flex-col items-center justify-center text-center px-4">
-              <span class="text-2xl mb-1">📸</span>
+              <div class="w-10 h-10 rounded-full bg-yellow-200/70 flex items-center justify-center text-slate-800 mb-1.5">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </div>
               <p class="text-xs text-slate-700 font-bold">اضغط لرفع صورة القطعة أو التقط صورة مباشرة</p>
             </div>
             <img id="imagePreview" class="hidden h-28 object-contain rounded-xl" />
@@ -193,7 +230,15 @@
             <option value="">-- اختر منطقتك لمعرفة تكلفة التوصيل --</option>
           </select>
           <div id="deliveryPriceBadge" class="hidden bg-yellow-100/80 border border-yellow-300 px-4 py-2.5 rounded-xl flex justify-between items-center text-xs font-extrabold text-slate-900">
-            <span>🚚 تكلفة التوصيل المحددة لهذه المنطقة:</span>
+            <span class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="1" y="3" width="15" height="13" rx="2"/>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                <circle cx="5.5" cy="18.5" r="2.5"/>
+                <circle cx="18.5" cy="18.5" r="2.5"/>
+              </svg>
+              <span>تكلفة التوصيل المحددة لهذه المنطقة:</span>
+            </span>
             <span id="deliveryPriceText" class="text-sm text-amber-800"></span>
           </div>
         </div>
@@ -215,14 +260,21 @@
       <div class="card-ghiar p-5 rounded-3xl flex items-center justify-between">
         <div>
           <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
-            <span class="text-yellow-500 text-2xl">★</span> المحفوظات
+            <svg class="w-6 h-6 text-yellow-500" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+            </svg>
+            <span>المحفوظات</span>
           </h2>
-          <p class="text-xs text-slate-600">الماركات والسيارات التي قمت بحفظها لطلب قطعها بسرعة</p>
+          <p class="text-xs text-slate-600 mt-1">الماركات والسيارات التي قمت بحفظها لطلب قطعها بسرعة</p>
         </div>
       </div>
 
-      <div id="favoritesEmpty" class="hidden card-ghiar p-10 rounded-3xl text-center space-y-2">
-        <span class="text-4xl block">⭐</span>
+      <div id="favoritesEmpty" class="hidden card-ghiar p-10 rounded-3xl text-center space-y-3">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-yellow-100 flex items-center justify-center text-yellow-500">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+          </svg>
+        </div>
         <p class="font-bold text-slate-700 text-sm">قائمة المحفوظات فارغة حالياً</p>
         <p class="text-xs text-slate-500">اضغط على أيقونة النجمة بجانب أي ماركة أو سيارة لحفظها هنا.</p>
       </div>
@@ -255,7 +307,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getDatabase, ref, push, set, get, update, remove, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, push, set, get, remove, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC3fGLAUJu0RfV8bnhZ8rt3o_7HSAhxjrU",
@@ -272,9 +324,9 @@
     const db = getDatabase(app);
     const provider = new GoogleAuthProvider();
 
-    // حقن شعار غيار SVG في أيقونة المتصفح الخارجية (Favicon)
+    // حقن شعار مفتاح التصليح SVG في تبويب المتصفح الخارجي (Favicon)
     (function setDynamicFavicon() {
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="28" fill="#FACC15"/><circle cx="60" cy="60" r="28" fill="#FFFFFF"/><text x="60" y="71" text-anchor="middle" fill="#0F172A" font-family="Arial, sans-serif" font-weight="900" font-size="34">غ</text></svg>`;
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="28" fill="#FACC15"/><circle cx="60" cy="60" r="38" fill="#FFFFFF"/><path d="M77.5 34.5C72.2 29.2 64.1 28.4 57.9 32.1L66.8 41L61 46.8L52.1 37.9C48.4 44.1 49.2 52.2 54.5 57.5C58.8 61.8 64.9 63.3 70.4 61.9L83.2 74.7C85.5 77 89.3 77 91.6 74.7C93.9 72.4 93.9 68.6 91.6 66.3L78.8 53.5C80.2 48 78.7 41.9 74.4 37.6L77.5 34.5Z" fill="#0F172A"/><path d="M35.4 76.6L52.5 59.5L59.5 66.5L42.4 83.6C39.6 86.4 35.1 86.4 32.3 83.6C29.5 80.8 29.5 76.3 32.3 73.5L35.4 76.6Z" fill="#0F172A"/></svg>`;
       const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
       let link = document.querySelector("link[rel~='icon']");
       if (!link) {
@@ -285,6 +337,10 @@
       link.href = url;
     })();
 
+    const STAR_SVG = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>`;
+    const PLUS_SVG = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+    const CAR_PLACEHOLDER_SVG = `data:image/svg+xml;charset=utf-8,` + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#FEF9C3"/><path d="M46 42h3c1 0 2-.8 2-2v-5c0-1.5-1.1-2.8-2.5-3.2L44 30l-3.8-4c-.8-.8-1.9-1.2-3-1.2H25c-1 0-1.9.6-2.3 1.5l-2.4 4.8c-.5 1-.8 2-.8 3.1V40c0 1 .8 2 2 2h3" stroke="#CA8A04" stroke-width="3"/><circle cx="26" cy="42" r="3.5" fill="#CA8A04"/><circle cx="42" cy="42" r="3.5" fill="#CA8A04"/></svg>`);
+
     let currentUser = null;
     let userProfile = null;
     let brandsData = {};
@@ -292,7 +348,6 @@
     let userFavorites = { brands: {}, models: {} };
     let uploadedBase64Image = "";
 
-    // إخفاء شاشة التحميل بعد التحقق من حالة الدخول
     onAuthStateChanged(auth, async (user) => {
       const splash = document.getElementById('splashLoader');
       if (user) {
@@ -315,7 +370,7 @@
       }
       setTimeout(() => {
         splash.classList.add('opacity-0', 'pointer-events-none');
-      }, 600);
+      }, 650);
     });
 
     window.loginWithGoogle = async () => {
@@ -348,7 +403,6 @@
       document.getElementById('headerPhone').textContent = userProfile.phone;
       document.getElementById('userTrackPhone').textContent = userProfile.phone;
 
-      // الاستماع للمحفوظات والطلبات الخاصة بالمستخدم
       listenUserFavorites();
       listenUserOrders();
     }
@@ -358,14 +412,12 @@
       location.reload();
     };
 
-    // الاستماع للماركات
     onValue(ref(db, 'brands'), (snapshot) => {
       brandsData = snapshot.val() || {};
       renderBrands();
       renderFavorites();
     });
 
-    // الاستماع للمناطق وأسعار التوصيل
     onValue(ref(db, 'areas'), (snapshot) => {
       areasData = snapshot.val() || {};
       const select = document.getElementById('customerAreaSelect');
@@ -386,7 +438,6 @@
       }
     };
 
-    // الاستماع للمحفوظات
     function listenUserFavorites() {
       onValue(ref(db, `favorites/${currentUser.uid}`), (snapshot) => {
         const val = snapshot.val() || {};
@@ -435,18 +486,20 @@
         card.className = 'brand-option relative cursor-pointer border-2 border-slate-100 rounded-2xl p-3 flex flex-col items-center justify-center bg-white hover:border-yellow-400 transition text-center';
         card.onclick = () => selectBrand(id, brand.name, card);
         card.innerHTML = `
-          <button type="button" onclick="toggleFavoriteBrand(event, '${id}', '${brand.name}', '${brand.logo || ''}')" class="absolute top-1.5 left-1.5 text-lg leading-none ${isFav ? 'text-yellow-400' : 'text-slate-300 hover:text-yellow-400'}" title="حفظ في المحفوظات">★</button>
-          <img src="${brand.logo || 'https://via.placeholder.com/60?text=Car'}" class="w-12 h-12 object-contain mb-2" />
+          <button type="button" onclick="toggleFavoriteBrand(event, '${id}', '${brand.name}', '${brand.logo || ''}')" class="absolute top-2 left-2 ${isFav ? 'text-yellow-400' : 'text-slate-300 hover:text-yellow-400'}" title="حفظ في المحفوظات">
+            ${STAR_SVG}
+          </button>
+          <img src="${brand.logo || CAR_PLACEHOLDER_SVG}" class="w-12 h-12 object-contain mb-2" />
           <span class="text-xs font-extrabold text-slate-800">${brand.name}</span>
         `;
         grid.appendChild(card);
       });
 
       const otherCard = document.createElement('div');
-      otherCard.className = 'brand-option cursor-pointer border-2 border-dashed border-yellow-400 rounded-2xl p-3 flex flex-col items-center justify-center bg-yellow-50/60 hover:bg-yellow-100 transition text-center';
+      otherCard.className = 'brand-option cursor-pointer border-2 border-dashed border-yellow-400 rounded-2xl p-3 flex flex-col items-center justify-center bg-yellow-50/60 hover:bg-yellow-100 transition text-center gap-1.5';
       otherCard.onclick = () => selectBrand('other', 'غيره', otherCard);
       otherCard.innerHTML = `
-        <span class="text-xl mb-1">➕</span>
+        <div class="w-8 h-8 rounded-full bg-yellow-300 flex items-center justify-center text-slate-900">${PLUS_SVG}</div>
         <span class="text-xs font-black text-slate-900">ماركة أخرى (غيره)</span>
       `;
       grid.appendChild(otherCard);
@@ -485,17 +538,22 @@
         card.className = 'model-option relative cursor-pointer border-2 border-slate-100 rounded-2xl p-2.5 flex items-center gap-2.5 bg-white hover:border-yellow-400 transition';
         card.onclick = () => selectModel(model.name, card);
         card.innerHTML = `
-          <button type="button" onclick="toggleFavoriteModel(event, '${brandId}', '${brand.name}', '${mId}', '${model.name}', '${model.image || ''}')" class="absolute top-1 left-1.5 text-base leading-none ${isFav ? 'text-yellow-400' : 'text-slate-300 hover:text-yellow-400'}" title="حفظ السيارة">★</button>
-          <img src="${model.image || 'https://via.placeholder.com/60?text=Model'}" class="w-14 h-10 object-cover rounded-xl shrink-0" />
-          <span class="text-xs font-extrabold text-slate-800 pl-3">${model.name}</span>
+          <button type="button" onclick="toggleFavoriteModel(event, '${brandId}', '${brand.name}', '${mId}', '${model.name}', '${model.image || ''}')" class="absolute top-1.5 left-1.5 ${isFav ? 'text-yellow-400' : 'text-slate-300 hover:text-yellow-400'}" title="حفظ السيارة">
+            ${STAR_SVG}
+          </button>
+          <img src="${model.image || CAR_PLACEHOLDER_SVG}" class="w-14 h-10 object-cover rounded-xl shrink-0" />
+          <span class="text-xs font-extrabold text-slate-800 pl-4">${model.name}</span>
         `;
         grid.appendChild(card);
       });
 
       const otherModelCard = document.createElement('div');
-      otherModelCard.className = 'model-option cursor-pointer border-2 border-dashed border-yellow-400 rounded-2xl p-2.5 flex items-center justify-center bg-yellow-50/60 hover:bg-yellow-100 transition';
+      otherModelCard.className = 'model-option cursor-pointer border-2 border-dashed border-yellow-400 rounded-2xl p-2.5 flex items-center justify-center gap-1.5 bg-yellow-50/60 hover:bg-yellow-100 transition';
       otherModelCard.onclick = () => selectModel('other', otherModelCard);
-      otherModelCard.innerHTML = `<span class="text-xs font-black text-slate-900">+ موديل آخر (غيره)</span>`;
+      otherModelCard.innerHTML = `
+        <svg class="w-4 h-4 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span class="text-xs font-black text-slate-900">موديل آخر (غيره)</span>
+      `;
       grid.appendChild(otherModelCard);
     }
 
@@ -506,7 +564,6 @@
       document.getElementById('otherModelBox').classList.toggle('hidden', name !== 'other');
     };
 
-    // عرض المحفوظات واختيارها مباشرة للطلب
     function renderFavorites() {
       const bList = Object.values(userFavorites.brands || {});
       const mList = Object.values(userFavorites.models || {});
@@ -529,10 +586,10 @@
       bGrid.innerHTML = bList.map(b => `
         <div onclick="quickSelectFavBrand('${b.id}', '${b.name}')" class="card-ghiar p-3 rounded-2xl flex items-center justify-between cursor-pointer hover:border-yellow-400 transition">
           <div class="flex items-center gap-2.5">
-            <img src="${b.logo || 'https://via.placeholder.com/40'}" class="w-9 h-9 object-contain" />
+            <img src="${b.logo || CAR_PLACEHOLDER_SVG}" class="w-9 h-9 object-contain" />
             <span class="text-xs font-extrabold">${b.name}</span>
           </div>
-          <span class="text-yellow-400 text-lg">★</span>
+          <span class="text-yellow-400">${STAR_SVG}</span>
         </div>
       `).join('');
 
@@ -540,13 +597,13 @@
       mGrid.innerHTML = mList.map(m => `
         <div onclick="quickSelectFavModel('${m.brandId}', '${m.brandName}', '${m.name}')" class="card-ghiar p-3 rounded-2xl flex items-center justify-between cursor-pointer hover:border-yellow-400 transition">
           <div class="flex items-center gap-3">
-            <img src="${m.image || 'https://via.placeholder.com/60'}" class="w-14 h-10 object-cover rounded-xl" />
+            <img src="${m.image || CAR_PLACEHOLDER_SVG}" class="w-14 h-10 object-cover rounded-xl" />
             <div>
               <p class="text-[11px] text-slate-500 font-bold">${m.brandName}</p>
               <p class="text-xs font-extrabold text-slate-900">${m.name}</p>
             </div>
           </div>
-          <span class="text-yellow-400 text-lg">★</span>
+          <span class="text-yellow-400">${STAR_SVG}</span>
         </div>
       `).join('');
     }
@@ -575,7 +632,6 @@
       reader.readAsDataURL(file);
     };
 
-    // إرسال الطلب برقم هاتف الزبون المسجل تلقائياً
     document.getElementById('orderForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!userProfile) return;
@@ -639,6 +695,9 @@
           return;
         }
 
+        const CHECK_SVG = `<svg class="w-3.5 h-3.5 inline ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`;
+        const CLOCK_SVG = `<svg class="w-3.5 h-3.5 inline ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+
         Object.entries(data).reverse().forEach(([id, order]) => {
           const isPriced = order.status === 'priced';
           const card = document.createElement('div');
@@ -646,8 +705,8 @@
           card.innerHTML = `
             <div class="flex justify-between items-start">
               <div>
-                <span class="text-xs font-extrabold px-3 py-1 rounded-full ${isPriced ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-amber-800'}">
-                  ${isPriced ? '✅ تم تسعير القطعة' : '⏳ جاري البحث والتسعير'}
+                <span class="inline-flex items-center text-xs font-extrabold px-3 py-1 rounded-full ${isPriced ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-amber-800'}">
+                  ${isPriced ? `${CHECK_SVG} تم تسعير القطعة` : `${CLOCK_SVG} جاري البحث والتسعير`}
                 </span>
                 <h3 class="font-black text-base mt-2">${order.brand} - ${order.model}</h3>
                 <p class="text-sm font-bold text-slate-700">القطعة: ${order.partName}</p>
